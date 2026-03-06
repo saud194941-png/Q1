@@ -1,0 +1,2687 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>اختبارات دورة تأسيس أولمبياد نسمو</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+        * { font-family: 'Tajawal', sans-serif; }
+        .code-font { font-family: 'JetBrains Mono', monospace; }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+        }
+        
+        .card-gradient {
+            background: linear-gradient(145deg, #1e293b 0%, #334155 100%);
+        }
+        
+        .glow-effect {
+            box-shadow: 0 0 40px rgba(59, 130, 246, 0.15);
+        }
+        
+        .option-btn {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .option-btn:hover {
+            transform: translateX(-4px);
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.2);
+        }
+        
+        .option-btn.selected {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            border-color: #3b82f6;
+            color: white;
+        }
+        
+        .option-btn.correct {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-color: #10b981;
+            color: white;
+        }
+        
+        .option-btn.wrong {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            border-color: #ef4444;
+            color: white;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 100%);
+        }
+        
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .animate-pulse-slow {
+            animation: pulse 3s ease-in-out infinite;
+        }
+        
+        .code-block {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .code-header {
+            background: #161b22;
+            border-bottom: 1px solid #30363d;
+            padding: 8px 16px;
+        }
+        
+        .syntax-keyword { color: #ff7b72; }
+        .syntax-type { color: #79c0ff; }
+        .syntax-number { color: #a5d6ff; }
+        .syntax-string { color: #a5d6ff; }
+        .syntax-comment { color: #8b949e; }
+        .syntax-function { color: #d2a8ff; }
+        .syntax-operator { color: #ff7b72; }
+        
+        .timer-warning { animation: pulse 1s ease-in-out infinite; }
+        
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(59, 130, 246, 0.5);
+            border-radius: 50%;
+            animation: particle-float 8s ease-in-out infinite;
+        }
+        
+        @keyframes particle-float {
+            0%, 100% { transform: translateY(0) translateX(0); opacity: 0.5; }
+            50% { transform: translateY(-100px) translateX(50px); opacity: 0; }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .nav-dot {
+            transition: all 0.2s ease;
+        }
+        
+        .nav-dot.current {
+            background: #3b82f6;
+            transform: scale(1.3);
+        }
+        
+        .nav-dot.answered {
+            background: #10b981;
+        }
+        
+        .nav-dot.unanswered {
+            background: #475569;
+        }
+    </style>
+  <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        secondary: '#8b5cf6',
+                        dark: '#0f172a',
+                        darker: '#020617'
+                    }
+                }
+            }
+        }
+    </script>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-slate-900 text-white overflow-auto">
+  <div id="app" class="h-full w-full"></div>
+  <script>
+        // Configuration
+        const defaultConfig = {
+            main_title: 'دورة تأسيس أولمبياد نسمو',
+            subtitle: 'تخصص المعلوماتية – البرمجة التنافسية',
+            primary_color: '#3b82f6',
+            secondary_color: '#1e293b',
+            text_color: '#f8fafc',
+            accent_color: '#8b5cf6',
+            surface_color: '#334155'
+        };
+
+        let config = { ...defaultConfig };
+
+        // Question Bank - 120 Questions (20 per section)
+        const questionBank = {
+            // Section 1: مقدمة عن set (20 questions)
+            intro: [
+                {
+                    id: 'intro_1',
+                    type: 'mcq',
+                    question: 'ما هو الفرق الرئيسي بين set و vector في C++؟',
+                    options: [
+                        'set لا يسمح بالعناصر المكررة ويرتبها تلقائياً',
+                        'vector أسرع في جميع العمليات',
+                        'set يحتفظ بترتيب الإدراج',
+                        'لا يوجد فرق بينهما'
+                    ],
+                    correct: 0,
+                    explanation: 'set في C++ هو حاوية تخزن عناصر فريدة (غير مكررة) ومرتبة تلقائياً بترتيب تصاعدي.'
+                },
+                {
+                    id: 'intro_2',
+                    type: 'mcq',
+                    question: 'أي مكتبة يجب تضمينها لاستخدام set؟',
+                    options: [
+                        '#include <vector>',
+                        '#include <set>',
+                        '#include <array>',
+                        '#include <list>'
+                    ],
+                    correct: 1,
+                    explanation: 'لاستخدام set يجب تضمين المكتبة <set> في بداية البرنامج.'
+                },
+                {
+                    id: 'intro_3',
+                    type: 'mcq',
+                    question: 'ما هو تعقيد الوقت للبحث في set؟',
+                    options: [
+                        'O(1)',
+                        'O(n)',
+                        'O(log n)',
+                        'O(n²)'
+                    ],
+                    correct: 2,
+                    explanation: 'set مبني على شجرة Red-Black Tree، لذا البحث يستغرق O(log n).'
+                },
+                {
+                    id: 'intro_4',
+                    type: 'mcq',
+                    question: 'كيف يتم ترتيب العناصر في set بشكل افتراضي؟',
+                    options: [
+                        'ترتيب تنازلي',
+                        'ترتيب الإدراج',
+                        'ترتيب تصاعدي',
+                        'ترتيب عشوائي'
+                    ],
+                    correct: 2,
+                    explanation: 'set يرتب العناصر تلقائياً بترتيب تصاعدي باستخدام المقارن الافتراضي less<T>.'
+                },
+                {
+                    id: 'intro_5',
+                    type: 'mcq',
+                    question: 'أي من التالي صحيح حول set؟',
+                    options: [
+                        'يسمح بالعناصر المكررة',
+                        'العناصر غير مرتبة',
+                        'لا يمكن تغيير العناصر بعد إدراجها',
+                        'يدعم الوصول العشوائي بالفهرس'
+                    ],
+                    correct: 2,
+                    explanation: 'عناصر set ثابتة (const) ولا يمكن تعديلها مباشرة، يجب حذفها وإعادة إدراجها.'
+                },
+                {
+                    id: 'intro_6',
+                    type: 'mcq',
+                    question: 'ما هي بنية البيانات المستخدمة داخلياً في std::set؟',
+                    options: [
+                        'Hash Table',
+                        'Array',
+                        'Red-Black Tree',
+                        'Linked List'
+                    ],
+                    correct: 2,
+                    explanation: 'std::set مبني على شجرة Red-Black Tree التي تضمن التوازن والترتيب.'
+                },
+                {
+                    id: 'intro_7',
+                    type: 'mcq',
+                    question: 'أي عبارة خاطئة عن set؟',
+                    options: [
+                        'العناصر فريدة',
+                        'العناصر مرتبة',
+                        'يمكن الوصول للعناصر بالفهرس مثل s[0]',
+                        'الإدراج يستغرق O(log n)'
+                    ],
+                    correct: 2,
+                    explanation: 'set لا يدعم الوصول بالفهرس، يجب استخدام المكررات (iterators).'
+                },
+                {
+                    id: 'intro_8',
+                    type: 'mcq',
+                    question: 'ما الحاوية المناسبة إذا أردت عناصر مكررة ومرتبة؟',
+                    options: [
+                        'set',
+                        'unordered_set',
+                        'multiset',
+                        'vector'
+                    ],
+                    correct: 2,
+                    explanation: 'multiset يسمح بالعناصر المكررة مع الحفاظ على الترتيب.'
+                },
+                {
+                    id: 'intro_9',
+                    type: 'mcq',
+                    question: 'ما الفرق بين set و unordered_set؟',
+                    options: [
+                        'set أسرع في جميع العمليات',
+                        'unordered_set يرتب العناصر',
+                        'set يرتب العناصر، unordered_set لا يرتبها',
+                        'لا يوجد فرق'
+                    ],
+                    correct: 2,
+                    explanation: 'set يستخدم شجرة ويرتب العناصر، بينما unordered_set يستخدم Hash Table ولا يرتب.'
+                },
+                {
+                    id: 'intro_10',
+                    type: 'mcq',
+                    question: 'أي طريقة صحيحة لتعريف set فارغ من الأعداد الصحيحة؟',
+                    options: [
+                        'set s<int>;',
+                        'set<int> s;',
+                        'int set s;',
+                        'set(int) s;'
+                    ],
+                    correct: 1,
+                    explanation: 'الصيغة الصحيحة هي set<int> s; حيث int هو نوع العناصر.'
+                },
+                {
+                    id: 'intro_11',
+                    type: 'mcq',
+                    question: 'ماذا يحدث عند إضافة عنصر موجود مسبقاً في set؟',
+                    options: [
+                        'يتم إضافته مرتين',
+                        'يتم تجاهل الإضافة',
+                        'يظهر خطأ',
+                        'يتم استبدال العنصر القديم'
+                    ],
+                    correct: 1,
+                    explanation: 'set يتجاهل إضافة العناصر المكررة ويحتفظ بنسخة واحدة فقط.'
+                },
+                {
+                    id: 'intro_12',
+                    type: 'mcq',
+                    question: 'أي من التالي ليس من مميزات set؟',
+                    options: [
+                        'عناصر فريدة',
+                        'ترتيب تلقائي',
+                        'وصول O(1)',
+                        'بحث سريع O(log n)'
+                    ],
+                    correct: 2,
+                    explanation: 'set لا يوفر وصول O(1)، البحث والإدراج يستغرقان O(log n).'
+                },
+                {
+                    id: 'intro_13',
+                    type: 'mcq',
+                    question: 'ما هو iterator في سياق set؟',
+                    options: [
+                        'دالة للحذف',
+                        'مؤشر للتنقل بين العناصر',
+                        'نوع من المتغيرات',
+                        'حاوية أخرى'
+                    ],
+                    correct: 1,
+                    explanation: 'iterator هو كائن يشبه المؤشر يستخدم للتنقل والوصول لعناصر الحاوية.'
+                },
+                {
+                    id: 'intro_14',
+                    type: 'mcq',
+                    question: 'أي عملية الأسرع في set مقارنة بـ vector غير المرتب؟',
+                    options: [
+                        'الوصول بالفهرس',
+                        'إضافة عنصر في النهاية',
+                        'البحث عن عنصر',
+                        'حذف آخر عنصر'
+                    ],
+                    correct: 2,
+                    explanation: 'البحث في set يستغرق O(log n) بينما في vector غير المرتب O(n).'
+                },
+                // Practical Questions for intro section
+                {
+                    id: 'intro_15',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s;
+s.insert(5);
+s.insert(3);
+s.insert(5);
+s.insert(1);
+cout << s.size();`,
+                    options: ['4', '3', '2', '1'],
+                    correct: 1,
+                    explanation: 'العنصر 5 مكرر فيتم تجاهله، فتبقى 3 عناصر فقط: {1, 3, 5}.'
+                },
+                {
+                    id: 'intro_16',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s = {5, 2, 8, 2, 1};
+cout << *s.begin();`,
+                    options: ['5', '2', '1', '8'],
+                    correct: 2,
+                    explanation: 'begin() يشير لأصغر عنصر بعد الترتيب، وهو 1.'
+                },
+                {
+                    id: 'intro_17',
+                    type: 'practical',
+                    question: 'ما الخطأ في الكود التالي؟',
+                    code: `set<int> s = {1, 2, 3};
+s[0] = 5;`,
+                    options: [
+                        'لا يوجد خطأ',
+                        'set لا يدعم الوصول بالفهرس',
+                        'القيمة 5 موجودة مسبقاً',
+                        'يجب استخدام at()'
+                    ],
+                    correct: 1,
+                    explanation: 'set لا يدعم الوصول بالفهرس []، يجب استخدام iterators.'
+                },
+                {
+                    id: 'intro_18',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s = {10, 20, 30};
+auto it = s.end();
+--it;
+cout << *it;`,
+                    options: ['10', '20', '30', 'خطأ'],
+                    correct: 2,
+                    explanation: 'end() يشير لما بعد آخر عنصر، --it يجعله يشير لآخر عنصر وهو 30.'
+                },
+                {
+                    id: 'intro_19',
+                    type: 'practical',
+                    question: 'أكمل الكود لطباعة أكبر عنصر في set:',
+                    code: `set<int> s = {5, 10, 3, 8};
+cout << *s.____();`,
+                    options: ['end()', 'rbegin()', 'back()', 'last()'],
+                    correct: 1,
+                    explanation: 'rbegin() يُرجع reverse iterator يشير لأكبر عنصر (آخر عنصر).'
+                },
+                {
+                    id: 'intro_20',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s;
+cout << s.empty();`,
+                    options: ['0', '1', 'false', 'خطأ'],
+                    correct: 1,
+                    explanation: 'empty() تُرجع true (1) لأن set فارغ.'
+                }
+            ],
+            
+            // Section 2: الدالة size() (20 questions)
+            size: [
+                {
+                    id: 'size_1',
+                    type: 'mcq',
+                    question: 'ماذا تُرجع الدالة size() في set؟',
+                    options: [
+                        'أكبر عنصر',
+                        'أصغر عنصر',
+                        'عدد العناصر',
+                        'سعة الحاوية'
+                    ],
+                    correct: 2,
+                    explanation: 'size() تُرجع عدد العناصر الموجودة حالياً في set.'
+                },
+                {
+                    id: 'size_2',
+                    type: 'mcq',
+                    question: 'ما نوع القيمة المُرجعة من size()؟',
+                    options: [
+                        'int',
+                        'size_t (unsigned)',
+                        'float',
+                        'bool'
+                    ],
+                    correct: 1,
+                    explanation: 'size() تُرجع قيمة من نوع size_t وهو unsigned integer.'
+                },
+                {
+                    id: 'size_3',
+                    type: 'mcq',
+                    question: 'ما تعقيد الوقت للدالة size()؟',
+                    options: [
+                        'O(n)',
+                        'O(log n)',
+                        'O(1)',
+                        'O(n²)'
+                    ],
+                    correct: 2,
+                    explanation: 'size() تستغرق O(1) لأن الحجم يُحفظ كمتغير في الحاوية.'
+                },
+                {
+                    id: 'size_4',
+                    type: 'mcq',
+                    question: 'ماذا تُرجع size() لـ set فارغ؟',
+                    options: [
+                        '-1',
+                        '0',
+                        'NULL',
+                        'خطأ'
+                    ],
+                    correct: 1,
+                    explanation: 'size() تُرجع 0 لـ set فارغ.'
+                },
+                {
+                    id: 'size_5',
+                    type: 'mcq',
+                    question: 'ما الفرق بين size() و max_size()؟',
+                    options: [
+                        'لا يوجد فرق',
+                        'size() للعدد الحالي، max_size() للحد الأقصى النظري',
+                        'max_size() للعدد الحالي',
+                        'size() تُرجع السعة'
+                    ],
+                    correct: 1,
+                    explanation: 'size() تُرجع العدد الحالي، بينما max_size() تُرجع أقصى عدد يمكن تخزينه نظرياً.'
+                },
+                {
+                    id: 'size_6',
+                    type: 'mcq',
+                    question: 'أي دالة تتحقق إذا كان set فارغاً؟',
+                    options: [
+                        'size() == 0',
+                        'empty()',
+                        'كلاهما صحيح',
+                        'is_empty()'
+                    ],
+                    correct: 2,
+                    explanation: 'يمكن استخدام size() == 0 أو empty() للتحقق من أن set فارغ.'
+                },
+                {
+                    id: 'size_7',
+                    type: 'mcq',
+                    question: 'هل تتغير قيمة size() تلقائياً عند الإدراج؟',
+                    options: [
+                        'لا، يجب تحديثها يدوياً',
+                        'نعم، تتحدث تلقائياً',
+                        'فقط عند الحذف',
+                        'فقط للعناصر الجديدة'
+                    ],
+                    correct: 1,
+                    explanation: 'size() تتحدث تلقائياً عند كل عملية إدراج أو حذف ناجحة.'
+                },
+                {
+                    id: 'size_8',
+                    type: 'mcq',
+                    question: 'ما قيمة size() بعد إضافة 3 عناصر متطابقة لـ set فارغ؟',
+                    options: [
+                        '3',
+                        '1',
+                        '0',
+                        'غير محدد'
+                    ],
+                    correct: 1,
+                    explanation: 'set لا يقبل التكرار، فسيحتفظ بنسخة واحدة فقط، size() = 1.'
+                },
+                {
+                    id: 'size_9',
+                    type: 'mcq',
+                    question: 'أيهما أفضل للتحقق من set فارغ: size() == 0 أو empty()؟',
+                    options: [
+                        'size() == 0 دائماً',
+                        'empty() لأنها أكثر وضوحاً',
+                        'كلاهما بنفس الكفاءة والوضوح',
+                        'لا يمكن المقارنة'
+                    ],
+                    correct: 1,
+                    explanation: 'empty() أوضح في التعبير عن القصد، وكلاهما O(1).'
+                },
+                {
+                    id: 'size_10',
+                    type: 'mcq',
+                    question: 'هل يمكن استخدام size() في حلقة for؟',
+                    options: [
+                        'لا',
+                        'نعم، لتحديد عدد التكرارات',
+                        'فقط في while',
+                        'يسبب خطأ'
+                    ],
+                    correct: 1,
+                    explanation: 'نعم، يمكن استخدام size() لتحديد عدد التكرارات أو كشرط.'
+                },
+                {
+                    id: 'size_11',
+                    type: 'mcq',
+                    question: 'ما العلاقة بين size() و clear()؟',
+                    options: [
+                        'clear() تزيد size()',
+                        'clear() تجعل size() = 0',
+                        'لا علاقة بينهما',
+                        'size() تستدعي clear()'
+                    ],
+                    correct: 1,
+                    explanation: 'clear() تحذف جميع العناصر، فتصبح size() = 0.'
+                },
+                {
+                    id: 'size_12',
+                    type: 'mcq',
+                    question: 'هل size() تعدل set؟',
+                    options: [
+                        'نعم',
+                        'لا، هي دالة قراءة فقط',
+                        'تحذف العناصر',
+                        'تضيف عناصر'
+                    ],
+                    correct: 1,
+                    explanation: 'size() دالة const لا تعدل set، فقط تُرجع عدد العناصر.'
+                },
+                {
+                    id: 'size_13',
+                    type: 'mcq',
+                    question: 'ما الذي يحدث لـ size() عند فشل insert() (عنصر مكرر)؟',
+                    options: [
+                        'تزداد بواحد',
+                        'تنقص بواحد',
+                        'لا تتغير',
+                        'تصبح صفر'
+                    ],
+                    correct: 2,
+                    explanation: 'عند محاولة إدراج عنصر مكرر، لا يتم الإدراج فلا تتغير size().'
+                },
+                {
+                    id: 'size_14',
+                    type: 'mcq',
+                    question: 'أي تعبير صحيح لطباعة حجم set اسمه mySet؟',
+                    options: [
+                        'cout << mySet.length();',
+                        'cout << mySet.size();',
+                        'cout << size(mySet);',
+                        'cout << len(mySet);'
+                    ],
+                    correct: 1,
+                    explanation: 'الصيغة الصحيحة هي mySet.size() كدالة عضو.'
+                },
+                // Practical questions for size section
+                {
+                    id: 'size_15',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s = {1, 2, 3, 2, 1};
+cout << s.size();`,
+                    options: ['5', '3', '2', '1'],
+                    correct: 1,
+                    explanation: 'العناصر المكررة تُحذف، يبقى {1, 2, 3} فالحجم 3.'
+                },
+                {
+                    id: 'size_16',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s;
+s.insert(10);
+s.insert(10);
+s.insert(20);
+cout << s.size() * 2;`,
+                    options: ['6', '4', '2', '8'],
+                    correct: 1,
+                    explanation: 's يحتوي {10, 20} فـ size() = 2، و 2 * 2 = 4.'
+                },
+                {
+                    id: 'size_17',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s = {5, 10, 15};
+s.erase(10);
+cout << s.size();`,
+                    options: ['3', '2', '1', '0'],
+                    correct: 1,
+                    explanation: 'بعد حذف 10، يبقى {5, 15} فالحجم 2.'
+                },
+                {
+                    id: 'size_18',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s = {1, 2, 3};
+s.clear();
+s.insert(100);
+cout << s.size();`,
+                    options: ['0', '1', '3', '4'],
+                    correct: 1,
+                    explanation: 'clear() تحذف الكل، ثم نضيف 100، فالحجم 1.'
+                },
+                {
+                    id: 'size_19',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> a = {1, 2};
+set<int> b = {3, 4, 5};
+cout << a.size() + b.size();`,
+                    options: ['2', '3', '5', '7'],
+                    correct: 2,
+                    explanation: 'a.size() = 2 و b.size() = 3، المجموع 5.'
+                },
+                {
+                    id: 'size_20',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<string> s;
+s.insert("hello");
+s.insert("world");
+s.insert("hello");
+cout << s.size();`,
+                    options: ['1', '2', '3', '0'],
+                    correct: 1,
+                    explanation: '"hello" مكرر فيتم تجاهله، يبقى {"hello", "world"} فالحجم 2.'
+                }
+            ],
+            
+            // Section 3: الدالة insert() (20 questions)
+            insert: [
+                {
+                    id: 'insert_1',
+                    type: 'mcq',
+                    question: 'ما وظيفة الدالة insert() في set؟',
+                    options: [
+                        'حذف عنصر',
+                        'إضافة عنصر جديد',
+                        'البحث عن عنصر',
+                        'ترتيب العناصر'
+                    ],
+                    correct: 1,
+                    explanation: 'insert() تضيف عنصراً جديداً إلى set إذا لم يكن موجوداً.'
+                },
+                {
+                    id: 'insert_2',
+                    type: 'mcq',
+                    question: 'ما تعقيد الوقت للدالة insert()؟',
+                    options: [
+                        'O(1)',
+                        'O(n)',
+                        'O(log n)',
+                        'O(n log n)'
+                    ],
+                    correct: 2,
+                    explanation: 'insert() تستغرق O(log n) لأنها تحتاج للبحث عن الموقع المناسب في الشجرة.'
+                },
+                {
+                    id: 'insert_3',
+                    type: 'mcq',
+                    question: 'ماذا تُرجع insert() عند إدراج عنصر جديد؟',
+                    options: [
+                        'قيمة منطقية فقط',
+                        'iterator فقط',
+                        'pair من iterator و bool',
+                        'لا تُرجع شيء'
+                    ],
+                    correct: 2,
+                    explanation: 'insert() تُرجع pair: الأول iterator يشير للعنصر، والثاني bool يدل على نجاح الإدراج.'
+                },
+                {
+                    id: 'insert_4',
+                    type: 'mcq',
+                    question: 'ما قيمة second في pair المُرجع عند إدراج عنصر موجود؟',
+                    options: [
+                        'true',
+                        'false',
+                        '1',
+                        '-1'
+                    ],
+                    correct: 1,
+                    explanation: 'second = false يعني أن العنصر موجود مسبقاً ولم يتم الإدراج.'
+                },
+                {
+                    id: 'insert_5',
+                    type: 'mcq',
+                    question: 'أي صيغة صحيحة لإضافة عنصر لـ set<int> s؟',
+                    options: [
+                        's.add(5);',
+                        's.push(5);',
+                        's.insert(5);',
+                        's.append(5);'
+                    ],
+                    correct: 2,
+                    explanation: 'الصيغة الصحيحة هي s.insert(value) لإضافة عنصر.'
+                },
+                {
+                    id: 'insert_6',
+                    type: 'mcq',
+                    question: 'هل يمكن إدراج عدة عناصر دفعة واحدة باستخدام insert()؟',
+                    options: [
+                        'لا',
+                        'نعم، باستخدام initializer_list',
+                        'فقط عنصرين',
+                        'يجب استخدام push_back'
+                    ],
+                    correct: 1,
+                    explanation: 'نعم، يمكن استخدام s.insert({1, 2, 3}) لإدراج عدة عناصر.'
+                },
+                {
+                    id: 'insert_7',
+                    type: 'mcq',
+                    question: 'ما الذي يحدث للترتيب بعد insert()؟',
+                    options: [
+                        'العنصر يُضاف في النهاية',
+                        'العنصر يُضاف في البداية',
+                        'العنصر يُضاف في موقعه الصحيح حسب الترتيب',
+                        'يجب ترتيب set يدوياً'
+                    ],
+                    correct: 2,
+                    explanation: 'insert() تضع العنصر في موقعه الصحيح تلقائياً للحفاظ على الترتيب.'
+                },
+                {
+                    id: 'insert_8',
+                    type: 'mcq',
+                    question: 'هل يمكن تحديد موقع الإدراج في insert()؟',
+                    options: [
+                        'نعم، كمعامل أول',
+                        'نعم، كـ hint لتسريع العملية',
+                        'لا، الموقع يُحدد تلقائياً',
+                        'فقط في البداية أو النهاية'
+                    ],
+                    correct: 1,
+                    explanation: 'يمكن تمرير iterator كـ hint لتسريع الإدراج إذا كان قريباً من الموقع الصحيح.'
+                },
+                {
+                    id: 'insert_9',
+                    type: 'mcq',
+                    question: 'ما الفرق بين insert() و emplace()؟',
+                    options: [
+                        'لا يوجد فرق',
+                        'emplace() أبطأ',
+                        'emplace() تبني العنصر في مكانه',
+                        'insert() للأعداد فقط'
+                    ],
+                    correct: 2,
+                    explanation: 'emplace() تبني العنصر مباشرة في مكانه دون نسخ، مما قد يكون أكفأ.'
+                },
+                {
+                    id: 'insert_10',
+                    type: 'mcq',
+                    question: 'هل يمكن إدراج عناصر من حاوية أخرى؟',
+                    options: [
+                        'لا',
+                        'نعم، باستخدام insert() مع iterators',
+                        'فقط من vector',
+                        'يجب نسخها يدوياً'
+                    ],
+                    correct: 1,
+                    explanation: 'نعم، s.insert(v.begin(), v.end()) تدرج عناصر من حاوية أخرى.'
+                },
+                {
+                    id: 'insert_11',
+                    type: 'mcq',
+                    question: 'ما قيمة first في pair المُرجع من insert()؟',
+                    options: [
+                        'عدد العناصر',
+                        'قيمة العنصر',
+                        'iterator يشير للعنصر',
+                        'موقع العنصر كرقم'
+                    ],
+                    correct: 2,
+                    explanation: 'first هو iterator يشير للعنصر المُدرج أو الموجود مسبقاً.'
+                },
+                {
+                    id: 'insert_12',
+                    type: 'mcq',
+                    question: 'كم مرة يُضاف العنصر إذا استدعينا insert(5) مرتين؟',
+                    options: [
+                        'مرتين',
+                        'مرة واحدة',
+                        'ثلاث مرات',
+                        'لا يُضاف'
+                    ],
+                    correct: 1,
+                    explanation: 'العنصر يُضاف مرة واحدة فقط، والاستدعاء الثاني يُتجاهل.'
+                },
+                {
+                    id: 'insert_13',
+                    type: 'mcq',
+                    question: 'أي عبارة خاطئة عن insert()؟',
+                    options: [
+                        'تحافظ على ترتيب set',
+                        'تُرجع pair',
+                        'تسمح بالعناصر المكررة',
+                        'تستغرق O(log n)'
+                    ],
+                    correct: 2,
+                    explanation: 'insert() لا تسمح بالتكرار، فهي ترفض العناصر الموجودة مسبقاً.'
+                },
+                {
+                    id: 'insert_14',
+                    type: 'mcq',
+                    question: 'هل insert() تعمل مع set<string>؟',
+                    options: [
+                        'لا، فقط للأعداد',
+                        'نعم، لأي نوع يدعم المقارنة',
+                        'فقط للحروف',
+                        'يجب استخدام add()'
+                    ],
+                    correct: 1,
+                    explanation: 'insert() تعمل مع أي نوع يدعم عامل المقارنة <.'
+                },
+                // Practical questions for insert section
+                {
+                    id: 'insert_15',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s;
+auto p = s.insert(10);
+cout << p.second;`,
+                    options: ['0', '1', '10', 'خطأ'],
+                    correct: 1,
+                    explanation: '10 لم يكن موجوداً، فتم الإدراج بنجاح و second = true (1).'
+                },
+                {
+                    id: 'insert_16',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s = {1, 2, 3};
+auto p = s.insert(2);
+cout << p.second;`,
+                    options: ['0', '1', '2', '3'],
+                    correct: 0,
+                    explanation: '2 موجود مسبقاً، فلم يتم الإدراج و second = false (0).'
+                },
+                {
+                    id: 'insert_17',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s;
+s.insert({3, 1, 4, 1, 5});
+cout << s.size();`,
+                    options: ['5', '4', '3', '2'],
+                    correct: 1,
+                    explanation: '1 مكرر فيتم تجاهله، العناصر: {1, 3, 4, 5} والحجم 4.'
+                },
+                {
+                    id: 'insert_18',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s = {10};
+auto p = s.insert(5);
+cout << *p.first;`,
+                    options: ['5', '10', '0', '15'],
+                    correct: 0,
+                    explanation: 'first هو iterator يشير للعنصر المُدرج وهو 5.'
+                },
+                {
+                    id: 'insert_19',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s = {1, 2, 3};
+s.insert(s.begin(), 0);
+cout << *s.begin();`,
+                    options: ['0', '1', '2', '3'],
+                    correct: 0,
+                    explanation: '0 أصغر من جميع العناصر فيصبح في البداية.'
+                },
+                {
+                    id: 'insert_20',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<char> s;
+s.insert('b');
+s.insert('a');
+s.insert('c');
+cout << *s.begin();`,
+                    options: ['a', 'b', 'c', 'خطأ'],
+                    correct: 0,
+                    explanation: 'الحروف تُرتب أبجدياً، فـ a هو الأصغر ويأتي أولاً.'
+                }
+            ],
+            
+            // Section 4: الدالة erase() (20 questions)
+            erase: [
+                {
+                    id: 'erase_1',
+                    type: 'mcq',
+                    question: 'ما وظيفة الدالة erase() في set؟',
+                    options: [
+                        'إضافة عنصر',
+                        'حذف عنصر أو عناصر',
+                        'مسح الشاشة',
+                        'ترتيب العناصر'
+                    ],
+                    correct: 1,
+                    explanation: 'erase() تحذف عنصراً أو مجموعة عناصر من set.'
+                },
+                {
+                    id: 'erase_2',
+                    type: 'mcq',
+                    question: 'ما تعقيد الوقت لـ erase() عند حذف عنصر بقيمته؟',
+                    options: [
+                        'O(1)',
+                        'O(n)',
+                        'O(log n)',
+                        'O(n²)'
+                    ],
+                    correct: 2,
+                    explanation: 'erase() بالقيمة تستغرق O(log n) للبحث والحذف.'
+                },
+                {
+                    id: 'erase_3',
+                    type: 'mcq',
+                    question: 'ماذا تُرجع erase() عند حذف عنصر بقيمته؟',
+                    options: [
+                        'true أو false',
+                        'عدد العناصر المحذوفة (0 أو 1)',
+                        'iterator',
+                        'لا تُرجع شيء'
+                    ],
+                    correct: 1,
+                    explanation: 'erase(value) تُرجع 0 إذا لم يُوجد العنصر، أو 1 إذا تم حذفه.'
+                },
+                {
+                    id: 'erase_4',
+                    type: 'mcq',
+                    question: 'كيف نحذف عنصراً باستخدام iterator؟',
+                    options: [
+                        's.erase(value);',
+                        's.erase(it);',
+                        's.remove(it);',
+                        's.delete(it);'
+                    ],
+                    correct: 1,
+                    explanation: 's.erase(it) تحذف العنصر الذي يشير إليه iterator.'
+                },
+                {
+                    id: 'erase_5',
+                    type: 'mcq',
+                    question: 'ما تعقيد erase() عند الحذف بـ iterator؟',
+                    options: [
+                        'O(log n)',
+                        'O(n)',
+                        'O(1) مُطفأ (amortized)',
+                        'O(n²)'
+                    ],
+                    correct: 2,
+                    explanation: 'الحذف بـ iterator يستغرق O(1) amortized لأن الموقع معروف.'
+                },
+                {
+                    id: 'erase_6',
+                    type: 'mcq',
+                    question: 'ماذا يحدث عند استدعاء erase() على عنصر غير موجود؟',
+                    options: [
+                        'خطأ في البرنامج',
+                        'تُرجع 0 ولا يحدث شيء',
+                        'تحذف أقرب عنصر',
+                        'تحذف كل العناصر'
+                    ],
+                    correct: 1,
+                    explanation: 'erase() تُرجع 0 بدون أي خطأ إذا لم يُوجد العنصر.'
+                },
+                {
+                    id: 'erase_7',
+                    type: 'mcq',
+                    question: 'كيف نحذف مجموعة عناصر من set؟',
+                    options: [
+                        'لا يمكن',
+                        's.erase(begin_it, end_it)',
+                        's.remove_range()',
+                        's.delete_all()'
+                    ],
+                    correct: 1,
+                    explanation: 'erase(first, last) تحذف العناصر من first حتى قبل last.'
+                },
+                {
+                    id: 'erase_8',
+                    type: 'mcq',
+                    question: 'ماذا تُرجع erase() عند استخدام iterator؟',
+                    options: [
+                        'عدد العناصر المحذوفة',
+                        'iterator للعنصر التالي',
+                        'قيمة العنصر المحذوف',
+                        'لا تُرجع شيء'
+                    ],
+                    correct: 1,
+                    explanation: 'erase(it) تُرجع iterator يشير للعنصر التالي بعد المحذوف.'
+                },
+                {
+                    id: 'erase_9',
+                    type: 'mcq',
+                    question: 'ما الفرق بين erase() و clear()؟',
+                    options: [
+                        'لا يوجد فرق',
+                        'erase() تحذف عناصر محددة، clear() تحذف الكل',
+                        'clear() أبطأ',
+                        'erase() للأعداد فقط'
+                    ],
+                    correct: 1,
+                    explanation: 'erase() تحذف عناصر محددة، بينما clear() تحذف جميع العناصر.'
+                },
+                {
+                    id: 'erase_10',
+                    type: 'mcq',
+                    question: 'هل يمكن حذف عنصر أثناء التكرار على set؟',
+                    options: [
+                        'لا، يسبب خطأ دائماً',
+                        'نعم، بحذر واستخدام iterator المُرجع',
+                        'فقط في for-each',
+                        'يجب إيقاف الحلقة أولاً'
+                    ],
+                    correct: 1,
+                    explanation: 'يمكن الحذف أثناء التكرار باستخدام: it = s.erase(it);'
+                },
+                {
+                    id: 'erase_11',
+                    type: 'mcq',
+                    question: 'أي كود صحيح لحذف جميع العناصر أقل من 10؟',
+                    options: [
+                        's.erase_if(x < 10);',
+                        's.erase(s.begin(), s.find(10));',
+                        's.remove(< 10);',
+                        'لا يمكن'
+                    ],
+                    correct: 1,
+                    explanation: 'erase من begin حتى find(10) تحذف كل ما قبل 10.'
+                },
+                {
+                    id: 'erase_12',
+                    type: 'mcq',
+                    question: 'ما قيمة s.erase(100) إذا كان s = {1, 2, 3}؟',
+                    options: [
+                        '1',
+                        '0',
+                        '100',
+                        'خطأ'
+                    ],
+                    correct: 1,
+                    explanation: '100 غير موجود في set، فتُرجع 0.'
+                },
+                {
+                    id: 'erase_13',
+                    type: 'mcq',
+                    question: 'ماذا يحدث لـ size() بعد erase() ناجح؟',
+                    options: [
+                        'تزداد',
+                        'تنقص بعدد العناصر المحذوفة',
+                        'لا تتغير',
+                        'تصبح 0'
+                    ],
+                    correct: 1,
+                    explanation: 'size() تنقص بعدد العناصر المحذوفة بعد كل erase() ناجح.'
+                },
+                {
+                    id: 'erase_14',
+                    type: 'mcq',
+                    question: 'هل يمكن استخدام erase() مع set<string>؟',
+                    options: [
+                        'لا',
+                        'نعم، بنفس الطريقة',
+                        'فقط بـ iterator',
+                        'يجب تحويلها لأعداد'
+                    ],
+                    correct: 1,
+                    explanation: 'erase() تعمل مع أي نوع في set، بما فيها string.'
+                },
+                // Practical questions for erase section
+                {
+                    id: 'erase_15',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s = {1, 2, 3, 4, 5};
+s.erase(3);
+cout << s.size();`,
+                    options: ['5', '4', '3', '2'],
+                    correct: 1,
+                    explanation: 'تم حذف 3، يبقى {1, 2, 4, 5} والحجم 4.'
+                },
+                {
+                    id: 'erase_16',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s = {10, 20, 30};
+cout << s.erase(25);`,
+                    options: ['0', '1', '25', 'خطأ'],
+                    correct: 0,
+                    explanation: '25 غير موجود، فتُرجع 0 ولا يُحذف شيء.'
+                },
+                {
+                    id: 'erase_17',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s = {1, 2, 3};
+s.erase(s.begin());
+cout << *s.begin();`,
+                    options: ['1', '2', '3', 'خطأ'],
+                    correct: 1,
+                    explanation: 'حذف العنصر الأول (1)، فيصبح 2 هو الأول الآن.'
+                },
+                {
+                    id: 'erase_18',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s = {5, 10, 15, 20};
+auto it = s.find(10);
+s.erase(it, s.end());
+cout << s.size();`,
+                    options: ['1', '2', '3', '4'],
+                    correct: 0,
+                    explanation: 'حذف من 10 حتى النهاية، يبقى {5} فقط والحجم 1.'
+                },
+                {
+                    id: 'erase_19',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s = {1, 2, 3};
+s.erase(1);
+s.erase(2);
+s.erase(3);
+cout << s.empty();`,
+                    options: ['0', '1', 'false', 'خطأ'],
+                    correct: 1,
+                    explanation: 'بعد حذف الكل، s فارغ و empty() = true (1).'
+                },
+                {
+                    id: 'erase_20',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s = {1, 2, 3, 4};
+for(auto it = s.begin(); it != s.end();)
+    if(*it % 2 == 0) it = s.erase(it);
+    else ++it;
+cout << s.size();`,
+                    options: ['4', '3', '2', '1'],
+                    correct: 2,
+                    explanation: 'حذف الأعداد الزوجية (2, 4)، يبقى {1, 3} والحجم 2.'
+                }
+            ],
+            
+            // Section 5: الدالة count() (20 questions)
+            count: [
+                {
+                    id: 'count_1',
+                    type: 'mcq',
+                    question: 'ما وظيفة الدالة count() في set؟',
+                    options: [
+                        'عد جميع العناصر',
+                        'التحقق من وجود عنصر (تُرجع 0 أو 1)',
+                        'عد العناصر المكررة',
+                        'حساب المتوسط'
+                    ],
+                    correct: 1,
+                    explanation: 'count() تُرجع 1 إذا كان العنصر موجوداً، و 0 إذا لم يكن.'
+                },
+                {
+                    id: 'count_2',
+                    type: 'mcq',
+                    question: 'ما القيم الممكنة التي تُرجعها count() في set؟',
+                    options: [
+                        'أي عدد صحيح موجب',
+                        '0 أو 1 فقط',
+                        'true أو false',
+                        'عدد العناصر الكلي'
+                    ],
+                    correct: 1,
+                    explanation: 'بما أن set لا يسمح بالتكرار، count() تُرجع 0 أو 1 فقط.'
+                },
+                {
+                    id: 'count_3',
+                    type: 'mcq',
+                    question: 'ما تعقيد الوقت للدالة count()؟',
+                    options: [
+                        'O(1)',
+                        'O(n)',
+                        'O(log n)',
+                        'O(n²)'
+                    ],
+                    correct: 2,
+                    explanation: 'count() تستغرق O(log n) لأنها تبحث في الشجرة.'
+                },
+                {
+                    id: 'count_4',
+                    type: 'mcq',
+                    question: 'ما الفرق بين count() و find()؟',
+                    options: [
+                        'لا يوجد فرق',
+                        'count() تُرجع عدد، find() تُرجع iterator',
+                        'find() أبطأ',
+                        'count() للأعداد فقط'
+                    ],
+                    correct: 1,
+                    explanation: 'count() تُرجع 0 أو 1، بينما find() تُرجع iterator للعنصر أو end().'
+                },
+                {
+                    id: 'count_5',
+                    type: 'mcq',
+                    question: 'متى نستخدم count() بدلاً من find()؟',
+                    options: [
+                        'عندما نحتاج موقع العنصر',
+                        'عندما نريد فقط معرفة الوجود (صح/خطأ)',
+                        'count() دائماً أفضل',
+                        'find() دائماً أفضل'
+                    ],
+                    correct: 1,
+                    explanation: 'count() مفيدة للتحقق السريع من الوجود دون الحاجة لـ iterator.'
+                },
+                {
+                    id: 'count_6',
+                    type: 'mcq',
+                    question: 'أي تعبير صحيح للتحقق من وجود 5 في set<int> s؟',
+                    options: [
+                        'if(s.count(5))',
+                        'if(s.has(5))',
+                        'if(s.exists(5))',
+                        'if(s.contains(5) == true)'
+                    ],
+                    correct: 0,
+                    explanation: 'count() تُرجع 0 أو 1، ويمكن استخدامها مباشرة في شرط if.'
+                },
+                {
+                    id: 'count_7',
+                    type: 'mcq',
+                    question: 'هل count() تعدل set؟',
+                    options: [
+                        'نعم، تحذف العنصر',
+                        'نعم، تضيف العنصر',
+                        'لا، هي دالة قراءة فقط',
+                        'تعتمد على نتيجة البحث'
+                    ],
+                    correct: 2,
+                    explanation: 'count() دالة const لا تعدل set، فقط تبحث.'
+                },
+                {
+                    id: 'count_8',
+                    type: 'mcq',
+                    question: 'ما الفرق بين count() في set و multiset؟',
+                    options: [
+                        'لا يوجد فرق',
+                        'في multiset قد تُرجع أكثر من 1',
+                        'في set تُرجع iterator',
+                        'count() لا تعمل في multiset'
+                    ],
+                    correct: 1,
+                    explanation: 'في multiset، count() تُرجع العدد الفعلي للتكرارات.'
+                },
+                {
+                    id: 'count_9',
+                    type: 'mcq',
+                    question: 'أي كود يطبع "Found" إذا كان 10 موجوداً؟',
+                    options: [
+                        'if(s.count(10) == true) cout << "Found";',
+                        'if(s.count(10)) cout << "Found";',
+                        'if(s.count(10) > 1) cout << "Found";',
+                        'الخياران A و B صحيحان'
+                    ],
+                    correct: 3,
+                    explanation: 'كلا الخيارين A و B يعملان لأن 1 يُعتبر true في الشرط.'
+                },
+                {
+                    id: 'count_10',
+                    type: 'mcq',
+                    question: 'هل يمكن استخدام count() مع set<string>؟',
+                    options: [
+                        'لا',
+                        'نعم',
+                        'فقط للحروف المفردة',
+                        'يجب تحويلها لأعداد'
+                    ],
+                    correct: 1,
+                    explanation: 'count() تعمل مع أي نوع في set.'
+                },
+                {
+                    id: 'count_11',
+                    type: 'mcq',
+                    question: 'ما نوع القيمة المُرجعة من count()؟',
+                    options: [
+                        'bool',
+                        'int',
+                        'size_t (unsigned)',
+                        'iterator'
+                    ],
+                    correct: 2,
+                    explanation: 'count() تُرجع size_t وهو unsigned integer.'
+                },
+                {
+                    id: 'count_12',
+                    type: 'mcq',
+                    question: 'أيهما أسرع: count() أو find() != end()؟',
+                    options: [
+                        'count() أسرع',
+                        'find() أسرع',
+                        'متساويان تقريباً O(log n)',
+                        'يعتمد على حجم set'
+                    ],
+                    correct: 2,
+                    explanation: 'كلاهما O(log n)، والفرق عملياً ضئيل جداً.'
+                },
+                {
+                    id: 'count_13',
+                    type: 'mcq',
+                    question: 'في C++20، ما الدالة البديلة لـ count() للتحقق من الوجود؟',
+                    options: [
+                        'exists()',
+                        'has()',
+                        'contains()',
+                        'in()'
+                    ],
+                    correct: 2,
+                    explanation: 'C++20 أضاف contains() التي تُرجع bool مباشرة.'
+                },
+                {
+                    id: 'count_14',
+                    type: 'mcq',
+                    question: 'ما الاستخدام الأمثل لـ count()؟',
+                    options: [
+                        'حذف عنصر',
+                        'التحقق من وجود عنصر قبل الوصول إليه',
+                        'عد جميع العناصر',
+                        'ترتيب العناصر'
+                    ],
+                    correct: 1,
+                    explanation: 'count() مثالية للتحقق من الوجود قبل إجراء عمليات أخرى.'
+                },
+                // Practical questions for count section
+                {
+                    id: 'count_15',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s = {1, 2, 3, 4, 5};
+cout << s.count(3);`,
+                    options: ['0', '1', '3', '5'],
+                    correct: 1,
+                    explanation: '3 موجود في set، فتُرجع 1.'
+                },
+                {
+                    id: 'count_16',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s = {10, 20, 30};
+cout << s.count(15);`,
+                    options: ['0', '1', '15', '-1'],
+                    correct: 0,
+                    explanation: '15 غير موجود في set، فتُرجع 0.'
+                },
+                {
+                    id: 'count_17',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s = {1, 2, 3};
+int sum = s.count(1) + s.count(2) + s.count(4);
+cout << sum;`,
+                    options: ['0', '1', '2', '3'],
+                    correct: 2,
+                    explanation: 'count(1)=1, count(2)=1, count(4)=0, المجموع 2.'
+                },
+                {
+                    id: 'count_18',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<string> s = {"apple", "banana"};
+if(s.count("apple")) cout << "Yes";
+else cout << "No";`,
+                    options: ['Yes', 'No', 'خطأ', '1'],
+                    correct: 0,
+                    explanation: '"apple" موجود، count() = 1 = true، فيطبع Yes.'
+                },
+                {
+                    id: 'count_19',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s = {5, 5, 5, 5, 5};
+cout << s.count(5);`,
+                    options: ['0', '1', '5', 'خطأ'],
+                    correct: 1,
+                    explanation: 'set يحتفظ بنسخة واحدة فقط من 5، فـ count(5) = 1.'
+                },
+                {
+                    id: 'count_20',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s;
+for(int i = 0; i < 5; i++)
+    s.insert(i * 2);
+cout << s.count(6);`,
+                    options: ['0', '1', '6', '3'],
+                    correct: 1,
+                    explanation: 's = {0, 2, 4, 6, 8}، و 6 موجود فـ count(6) = 1.'
+                }
+            ],
+            
+            // Section 6: التكرار على set (20 questions)
+            looping: [
+                {
+                    id: 'loop_1',
+                    type: 'mcq',
+                    question: 'ما هي أفضل طريقة للتكرار على جميع عناصر set؟',
+                    options: [
+                        'حلقة for بالفهرس',
+                        'حلقة range-based for',
+                        'حلقة while فقط',
+                        'لا يمكن التكرار على set'
+                    ],
+                    correct: 1,
+                    explanation: 'range-based for هي الأبسط والأوضح: for(auto x : s)'
+                },
+                {
+                    id: 'loop_2',
+                    type: 'mcq',
+                    question: 'ما ترتيب طباعة العناصر عند التكرار على set؟',
+                    options: [
+                        'ترتيب الإدراج',
+                        'ترتيب عشوائي',
+                        'ترتيب تصاعدي',
+                        'ترتيب تنازلي'
+                    ],
+                    correct: 2,
+                    explanation: 'set مرتب تصاعدياً، فالتكرار يكون من الأصغر للأكبر.'
+                },
+                {
+                    id: 'loop_3',
+                    type: 'mcq',
+                    question: 'كيف نستخدم iterator للتكرار على set؟',
+                    options: [
+                        'for(int i = 0; i < s.size(); i++)',
+                        'for(auto it = s.begin(); it != s.end(); ++it)',
+                        'for(auto it = s.start(); it != s.stop(); it++)',
+                        'foreach(auto x in s)'
+                    ],
+                    correct: 1,
+                    explanation: 'الصيغة الصحيحة تستخدم begin() و end() مع iterator.'
+                },
+                {
+                    id: 'loop_4',
+                    type: 'mcq',
+                    question: 'كيف نطبع العناصر بترتيب تنازلي؟',
+                    options: [
+                        'for(auto x : s)',
+                        'for(auto it = s.rbegin(); it != s.rend(); ++it)',
+                        'for(auto x : reverse(s))',
+                        'لا يمكن'
+                    ],
+                    correct: 1,
+                    explanation: 'rbegin() و rend() تُستخدم للتكرار العكسي (من الأكبر للأصغر).'
+                },
+                {
+                    id: 'loop_5',
+                    type: 'mcq',
+                    question: 'ما الفرق بين ++it و it++ في حلقة set؟',
+                    options: [
+                        'لا يوجد فرق',
+                        '++it أكفأ قليلاً',
+                        'it++ لا تعمل',
+                        '++it تقفز عنصرين'
+                    ],
+                    correct: 1,
+                    explanation: '++it (prefix) أكفأ قليلاً لأنها لا تنشئ نسخة مؤقتة.'
+                },
+                {
+                    id: 'loop_6',
+                    type: 'mcq',
+                    question: 'هل يمكن تعديل العناصر أثناء التكرار بـ for-each؟',
+                    options: [
+                        'نعم، بأي طريقة',
+                        'لا، عناصر set ثابتة (const)',
+                        'فقط الإضافة',
+                        'فقط الحذف'
+                    ],
+                    correct: 1,
+                    explanation: 'عناصر set ثابتة ولا يمكن تعديلها مباشرة أثناء التكرار.'
+                },
+                {
+                    id: 'loop_7',
+                    type: 'mcq',
+                    question: 'ما نوع x في: for(auto x : s)؟',
+                    options: [
+                        'iterator',
+                        'نسخة من قيمة العنصر',
+                        'مرجع للعنصر',
+                        'مؤشر للعنصر'
+                    ],
+                    correct: 1,
+                    explanation: 'auto x تنشئ نسخة من كل عنصر (غير مفيد للتعديل).'
+                },
+                {
+                    id: 'loop_8',
+                    type: 'mcq',
+                    question: 'كيف نتجنب النسخ في for-each؟',
+                    options: [
+                        'for(auto x : s)',
+                        'for(const auto& x : s)',
+                        'for(auto* x : s)',
+                        'لا يمكن التجنب'
+                    ],
+                    correct: 1,
+                    explanation: 'const auto& تمرر بالمرجع وتمنع التعديل (الأكفأ لـ set).'
+                },
+                {
+                    id: 'loop_9',
+                    type: 'mcq',
+                    question: 'ماذا يُرجع *it أثناء التكرار؟',
+                    options: [
+                        'عنوان العنصر',
+                        'قيمة العنصر',
+                        'فهرس العنصر',
+                        'حجم set'
+                    ],
+                    correct: 1,
+                    explanation: '*it (dereference) يُرجع قيمة العنصر الذي يشير إليه iterator.'
+                },
+                {
+                    id: 'loop_10',
+                    type: 'mcq',
+                    question: 'متى يتوقف التكرار في: for(auto it = s.begin(); it != s.end(); ++it)؟',
+                    options: [
+                        'عندما it يشير لآخر عنصر',
+                        'عندما it يصل لما بعد آخر عنصر (end)',
+                        'عندما it = NULL',
+                        'بعد n تكرارات'
+                    ],
+                    correct: 1,
+                    explanation: 'end() يشير لما بعد آخر عنصر، والتكرار يتوقف عند الوصول إليه.'
+                },
+                {
+                    id: 'loop_11',
+                    type: 'mcq',
+                    question: 'كيف نطبع أول 3 عناصر فقط من set؟',
+                    options: [
+                        'for(int i = 0; i < 3; i++) cout << s[i];',
+                        'استخدام iterator مع عداد',
+                        'for(auto x : s.first(3))',
+                        'لا يمكن'
+                    ],
+                    correct: 1,
+                    explanation: 'نستخدم iterator مع عداد: for(auto it = s.begin(); count < 3 && it != s.end(); ++it, ++count)'
+                },
+                {
+                    id: 'loop_12',
+                    type: 'mcq',
+                    question: 'هل يمكن التكرار على set فارغ؟',
+                    options: [
+                        'لا، يسبب خطأ',
+                        'نعم، الحلقة لا تُنفذ',
+                        'يطبع 0',
+                        'يدخل في حلقة لا نهائية'
+                    ],
+                    correct: 1,
+                    explanation: 'إذا كان set فارغاً، begin() == end() والحلقة لا تُنفذ.'
+                },
+                {
+                    id: 'loop_13',
+                    type: 'mcq',
+                    question: 'أي عملية آمنة أثناء التكرار على set؟',
+                    options: [
+                        'إضافة عناصر',
+                        'حذف العنصر الحالي باستخدام iterator المُرجع',
+                        'تغيير قيمة العنصر',
+                        'جميع العمليات آمنة'
+                    ],
+                    correct: 1,
+                    explanation: 'الحذف آمن فقط إذا استخدمنا iterator المُرجع من erase().'
+                },
+                {
+                    id: 'loop_14',
+                    type: 'mcq',
+                    question: 'ما الفرق بين begin() و cbegin()؟',
+                    options: [
+                        'لا يوجد فرق',
+                        'cbegin() تُرجع const_iterator',
+                        'begin() أسرع',
+                        'cbegin() للتكرار العكسي'
+                    ],
+                    correct: 1,
+                    explanation: 'cbegin() تُرجع const_iterator الذي يمنع التعديل صراحة.'
+                },
+                // Practical questions for looping section
+                {
+                    id: 'loop_15',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s = {5, 2, 8, 1};
+for(auto x : s) cout << x << " ";`,
+                    options: [
+                        '5 2 8 1',
+                        '1 2 5 8',
+                        '8 5 2 1',
+                        '1 5 2 8'
+                    ],
+                    correct: 1,
+                    explanation: 'set يرتب تصاعدياً: {1, 2, 5, 8} ويُطبع بهذا الترتيب.'
+                },
+                {
+                    id: 'loop_16',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s = {10, 20, 30};
+for(auto it = s.rbegin(); it != s.rend(); ++it)
+    cout << *it << " ";`,
+                    options: [
+                        '10 20 30',
+                        '30 20 10',
+                        '30 10 20',
+                        'خطأ'
+                    ],
+                    correct: 1,
+                    explanation: 'rbegin/rend للتكرار العكسي: من الأكبر للأصغر.'
+                },
+                {
+                    id: 'loop_17',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s = {1, 2, 3, 4, 5};
+int sum = 0;
+for(auto x : s) sum += x;
+cout << sum;`,
+                    options: ['5', '10', '15', '20'],
+                    correct: 2,
+                    explanation: 'مجموع 1+2+3+4+5 = 15.'
+                },
+                {
+                    id: 'loop_18',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<int> s = {3, 1, 4};
+auto it = s.begin();
+++it;
+cout << *it;`,
+                    options: ['1', '3', '4', 'خطأ'],
+                    correct: 0,
+                    explanation: 'بعد الترتيب: {1, 3, 4}. begin() يشير لـ 1، ++it يشير لـ 3.'
+                },
+                {
+                    id: 'loop_19',
+                    type: 'practical',
+                    question: 'أكمل الكود لطباعة العناصر الزوجية فقط:',
+                    code: `set<int> s = {1, 2, 3, 4, 5, 6};
+for(auto x : s)
+    if(x % 2 == __) cout << x << " ";`,
+                    options: ['0', '1', '2', 'x'],
+                    correct: 0,
+                    explanation: 'x % 2 == 0 يعني أن x زوجي.'
+                },
+                {
+                    id: 'loop_20',
+                    type: 'practical',
+                    question: 'ما ناتج الكود التالي؟',
+                    code: `set<char> s = {'c', 'a', 'b'};
+for(auto x : s) cout << x;`,
+                    options: ['cab', 'abc', 'bca', 'cba'],
+                    correct: 1,
+                    explanation: 'الحروف تُرتب أبجدياً: {a, b, c} فيُطبع abc.'
+                }
+            ]
+        };
+
+        // App State
+        let appState = {
+            currentPage: 'home',
+            selectedQuestionCount: 20,
+            selectedLesson: 'intro',
+            currentQuestionIndex: 0,
+            questions: [],
+            answers: {},
+            timeRemaining: 0,
+            timerInterval: null,
+            quizStarted: false,
+            quizFinished: false
+        };
+
+        // Utility Functions
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function highlightCode(code) {
+            const keywords = ['set', 'int', 'auto', 'for', 'if', 'else', 'return', 'void', 'bool', 'true', 'false', 'string', 'char', 'cout', 'cin', 'endl', 'include', 'using', 'namespace', 'std'];
+            const types = ['int', 'bool', 'string', 'char', 'void', 'auto', 'size_t'];
+            const functions = ['insert', 'erase', 'count', 'find', 'size', 'empty', 'begin', 'end', 'rbegin', 'rend', 'clear', 'first', 'second'];
+            
+            let highlighted = code
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/(\/\/.*)/g, '<span class="syntax-comment">$1</span>')
+                .replace(/(\d+)/g, '<span class="syntax-number">$1</span>')
+                .replace(/"([^"]*)"/g, '<span class="syntax-string">"$1"</span>')
+                .replace(/'([^']*)'/g, '<span class="syntax-string">\'$1\'</span>');
+            
+            keywords.forEach(kw => {
+                const regex = new RegExp(`\\b(${kw})\\b`, 'g');
+                highlighted = highlighted.replace(regex, '<span class="syntax-keyword">$1</span>');
+            });
+            
+            functions.forEach(fn => {
+                const regex = new RegExp(`\\b(${fn})\\s*\\(`, 'g');
+                highlighted = highlighted.replace(regex, '<span class="syntax-function">$1</span>(');
+            });
+            
+            return highlighted;
+        }
+
+        function selectQuestions() {
+            const allQuestions = [
+                ...questionBank.intro,
+                ...questionBank.size,
+                ...questionBank.insert,
+                ...questionBank.erase,
+                ...questionBank.count,
+                ...questionBank.looping
+            ];
+            
+            // Filter questions based on selected lesson
+            let filtered = allQuestions;
+            if (appState.selectedLesson && appState.selectedLesson !== 'all') {
+                filtered = questionBank[appState.selectedLesson] || allQuestions;
+            }
+            
+            let selected = shuffleArray(filtered).slice(0, appState.selectedQuestionCount);
+            
+            // Shuffle options for each question
+            selected = selected.map(q => {
+                const shuffledOptions = shuffleArray(q.options.map((opt, idx) => ({ opt, isCorrect: idx === q.correct })));
+                return {
+                    ...q,
+                    options: shuffledOptions.map(o => o.opt),
+                    correct: shuffledOptions.findIndex(o => o.isCorrect)
+                };
+            });
+            
+            return selected;
+        }
+
+        function getGrade(score, total) {
+            const percentage = (score / total) * 100;
+            if (percentage >= 90) return { text: 'ممتاز', color: 'text-green-400', emoji: '🏆' };
+            if (percentage >= 75) return { text: 'جيد جداً', color: 'text-blue-400', emoji: '⭐' };
+            if (percentage >= 60) return { text: 'جيد', color: 'text-yellow-400', emoji: '👍' };
+            return { text: 'يحتاج مراجعة', color: 'text-red-400', emoji: '📚' };
+        }
+
+        // Render Functions
+        function renderApp() {
+            const app = document.getElementById('app');
+            
+            switch(appState.currentPage) {
+                case 'home':
+                    app.innerHTML = renderHomePage();
+                    break;
+                case 'lessons':
+                    app.innerHTML = renderLessonsPage();
+                    break;
+                case 'quiz':
+                    app.innerHTML = renderQuizPage();
+                    break;
+                case 'results':
+                    app.innerHTML = renderResultsPage();
+                    break;
+                case 'review':
+                    app.innerHTML = renderReviewPage();
+                    break;
+            }
+            
+            lucide.createIcons();
+            attachEventListeners();
+        }
+
+        function renderHomePage() {
+            return `
+                <div class="min-h-full gradient-bg relative overflow-hidden">
+                    <!-- Decorative Elements -->
+                    <div class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+                        <div class="absolute top-20 right-10 w-72 h-72 bg-blue-500/10 rounded-full blur-3xl animate-pulse-slow"></div>
+                        <div class="absolute bottom-20 left-10 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse-slow" style="animation-delay: 1s;"></div>
+                        <div class="particle" style="top: 10%; left: 20%;"></div>
+                        <div class="particle" style="top: 30%; right: 15%; animation-delay: 2s;"></div>
+                        <div class="particle" style="bottom: 40%; left: 30%; animation-delay: 4s;"></div>
+                    </div>
+                    
+                    <div class="relative z-10 max-w-4xl mx-auto px-4 py-12">
+                        <!-- Header -->
+                        <header class="text-center mb-12">
+                            <div class="inline-flex items-center gap-2 bg-blue-500/20 text-blue-400 px-4 py-2 rounded-full text-sm mb-6">
+                                <i data-lucide="award" class="w-4 h-4"></i>
+                                <span>منصة تدريبية معتمدة</span>
+                            </div>
+                            <h1 class="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+                                ${config.main_title}
+                            </h1>
+                            <p class="text-xl text-slate-300 mb-2">${config.subtitle}</p>
+                            <div class="flex items-center justify-center gap-2 text-slate-400">
+                                <i data-lucide="code-2" class="w-5 h-5"></i>
+                                <span>C++ Programming</span>
+                            </div>
+                        </header>
+
+                        <!-- Quiz Card -->
+                        <div class="card-gradient rounded-2xl p-8 glow-effect slide-in">
+                            <div class="flex items-center gap-4 mb-6">
+                                <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+                                    <i data-lucide="braces" class="w-8 h-8 text-white"></i>
+                                </div>
+                                <div>
+                                    <h2 class="text-2xl font-bold text-white">اختبار درس المجموعات (Set)</h2>
+                                    <p class="text-slate-400">اختبر معرفتك بحاوية set في C++</p>
+                                </div>
+                            </div>
+
+                            <!-- Topics Covered -->
+                            <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mb-8">
+                                <div class="bg-slate-800/50 rounded-lg p-3 flex items-center gap-2">
+                                    <i data-lucide="book-open" class="w-4 h-4 text-blue-400"></i>
+                                    <span class="text-sm">مقدمة عن set</span>
+                                </div>
+                                <div class="bg-slate-800/50 rounded-lg p-3 flex items-center gap-2">
+                                    <i data-lucide="hash" class="w-4 h-4 text-green-400"></i>
+                                    <span class="text-sm">size()</span>
+                                </div>
+                                <div class="bg-slate-800/50 rounded-lg p-3 flex items-center gap-2">
+                                    <i data-lucide="plus-circle" class="w-4 h-4 text-yellow-400"></i>
+                                    <span class="text-sm">insert()</span>
+                                </div>
+                                <div class="bg-slate-800/50 rounded-lg p-3 flex items-center gap-2">
+                                    <i data-lucide="minus-circle" class="w-4 h-4 text-red-400"></i>
+                                    <span class="text-sm">erase()</span>
+                                </div>
+                                <div class="bg-slate-800/50 rounded-lg p-3 flex items-center gap-2">
+                                    <i data-lucide="search" class="w-4 h-4 text-purple-400"></i>
+                                    <span class="text-sm">count()</span>
+                                </div>
+                                <div class="bg-slate-800/50 rounded-lg p-3 flex items-center gap-2">
+                                    <i data-lucide="repeat" class="w-4 h-4 text-pink-400"></i>
+                                    <span class="text-sm">التكرار</span>
+                                </div>
+                            </div>
+
+                            <!-- Question Count Selection -->
+                            <div class="mb-8">
+                                <label class="block text-slate-300 mb-3 font-medium">اختر عدد الأسئلة:</label>
+                                <div class="flex flex-wrap gap-3">
+                                    <button class="question-count-btn px-6 py-3 rounded-xl font-bold transition-all ${appState.selectedQuestionCount === 20 ? 'bg-blue-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}" data-count="20">
+                                        20 سؤال
+                                    </button>
+                                    <button class="question-count-btn px-6 py-3 rounded-xl font-bold transition-all ${appState.selectedQuestionCount === 30 ? 'bg-blue-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}" data-count="30">
+                                        30 سؤال
+                                    </button>
+                                    <button class="question-count-btn px-6 py-3 rounded-xl font-bold transition-all ${appState.selectedQuestionCount === 40 ? 'bg-blue-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}" data-count="40">
+                                        40 سؤال
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Quiz Info -->
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                                <div class="bg-slate-800/50 rounded-xl p-4 text-center">
+                                    <i data-lucide="help-circle" class="w-6 h-6 text-blue-400 mx-auto mb-2"></i>
+                                    <div class="text-2xl font-bold">${appState.selectedQuestionCount}</div>
+                                    <div class="text-xs text-slate-400">سؤال</div>
+                                </div>
+                                <div class="bg-slate-800/50 rounded-xl p-4 text-center">
+                                    <i data-lucide="clock" class="w-6 h-6 text-green-400 mx-auto mb-2"></i>
+                                    <div class="text-2xl font-bold">${appState.selectedQuestionCount === 20 ? 20 : appState.selectedQuestionCount === 30 ? 30 : 40}</div>
+                                    <div class="text-xs text-slate-400">دقيقة</div>
+                                </div>
+                                <div class="bg-slate-800/50 rounded-xl p-4 text-center">
+                                    <i data-lucide="layers" class="w-6 h-6 text-purple-400 mx-auto mb-2"></i>
+                                    <div class="text-2xl font-bold">6</div>
+                                    <div class="text-xs text-slate-400">أقسام</div>
+                                </div>
+                                <div class="bg-slate-800/50 rounded-xl p-4 text-center">
+                                    <i data-lucide="shuffle" class="w-6 h-6 text-pink-400 mx-auto mb-2"></i>
+                                    <div class="text-2xl font-bold">عشوائي</div>
+                                    <div class="text-xs text-slate-400">الترتيب</div>
+                                </div>
+                            </div>
+
+                            <!-- Start Button -->
+                            <button id="viewLessons" class="w-full py-4 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 rounded-xl font-bold text-lg transition-all transform hover:scale-[1.02] flex items-center justify-center gap-3 mb-3">
+                                <i data-lucide="book" class="w-6 h-6"></i>
+                                اختر درسك وابدأ
+                            </button>
+                        </div>
+
+                        <!-- Features -->
+                        <div class="grid md:grid-cols-3 gap-6 mt-8">
+                            <div class="bg-slate-800/30 rounded-xl p-6 text-center">
+                                <i data-lucide="sparkles" class="w-10 h-10 text-yellow-400 mx-auto mb-3"></i>
+                                <h3 class="font-bold mb-2">أسئلة متنوعة</h3>
+                                <p class="text-sm text-slate-400">اختيار من متعدد وأسئلة عملية برمجية</p>
+                            </div>
+                            <div class="bg-slate-800/30 rounded-xl p-6 text-center">
+                                <i data-lucide="bar-chart-3" class="w-10 h-10 text-green-400 mx-auto mb-3"></i>
+                                <h3 class="font-bold mb-2">تقييم فوري</h3>
+                                <p class="text-sm text-slate-400">احصل على نتيجتك وتقييمك مباشرة</p>
+                            </div>
+                            <div class="bg-slate-800/30 rounded-xl p-6 text-center">
+                                <i data-lucide="book-marked" class="w-10 h-10 text-blue-400 mx-auto mb-3"></i>
+                                <h3 class="font-bold mb-2">مراجعة الإجابات</h3>
+                                <p class="text-sm text-slate-400">راجع إجاباتك مع الشرح التفصيلي</p>
+                            </div>
+                        </div>
+
+                        <!-- Footer -->
+                        <div class="mt-12 text-center text-slate-500 text-xs py-4 border-t border-slate-700/50">
+                            <p>© جميع الحقوق محفوظة - سعود العتيبي | <span class="text-slate-400 font-medium">+966 53 730 3667</span></p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderLessonsPage() {
+            const lessons = [
+                {
+                    id: 'intro',
+                    title: 'مقدمة عن set',
+                    description: 'تعرف على أساسيات حاوية set والفرق بينها وبين الحاويات الأخرى',
+                    icon: 'book-open',
+                    color: 'blue',
+                    questions: questionBank.intro.length
+                },
+                {
+                    id: 'size',
+                    title: 'الدالة size()',
+                    description: 'تعلم كيفية الحصول على عدد العناصر في set',
+                    icon: 'hash',
+                    color: 'green',
+                    questions: questionBank.size.length
+                },
+                {
+                    id: 'insert',
+                    title: 'الدالة insert()',
+                    description: 'أضف عناصر جديدة إلى set بكفاءة',
+                    icon: 'plus-circle',
+                    color: 'yellow',
+                    questions: questionBank.insert.length
+                },
+                {
+                    id: 'erase',
+                    title: 'الدالة erase()',
+                    description: 'احذف العناصر من set باستخدام طرق مختلفة',
+                    icon: 'minus-circle',
+                    color: 'red',
+                    questions: questionBank.erase.length
+                },
+                {
+                    id: 'count',
+                    title: 'الدالة count()',
+                    description: 'تحقق من وجود عنصر في set',
+                    icon: 'search',
+                    color: 'purple',
+                    questions: questionBank.count.length
+                },
+                {
+                    id: 'looping',
+                    title: 'التكرار على set',
+                    description: 'تعلم الطرق المختلفة للتكرار على جميع العناصر',
+                    icon: 'repeat',
+                    color: 'pink',
+                    questions: questionBank.looping.length
+                }
+            ];
+
+            return `
+                <div class="min-h-full gradient-bg">
+                    <div class="max-w-5xl mx-auto px-4 py-8">
+                        <!-- Header -->
+                        <div class="flex items-center justify-between mb-8">
+                            <div>
+                                <h1 class="text-3xl font-bold flex items-center gap-3 mb-2">
+                                    <i data-lucide="book" class="w-8 h-8 text-blue-400"></i>
+                                    اختر درسك
+                                </h1>
+                                <p class="text-slate-400">اختر القسم الذي تريد أن تختبر نفسك فيه</p>
+                            </div>
+                            <button id="backHome" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg flex items-center gap-2 transition-all">
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                العودة
+                            </button>
+                        </div>
+
+                        <!-- Lessons Grid -->
+                        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                            ${lessons.map((lesson, idx) => {
+                                const colorMap = {
+                                    blue: 'from-blue-500 to-blue-600',
+                                    green: 'from-green-500 to-green-600',
+                                    yellow: 'from-yellow-500 to-yellow-600',
+                                    red: 'from-red-500 to-red-600',
+                                    purple: 'from-purple-500 to-purple-600',
+                                    pink: 'from-pink-500 to-pink-600'
+                                };
+                                const textColorMap = {
+                                    blue: 'text-blue-400',
+                                    green: 'text-green-400',
+                                    yellow: 'text-yellow-400',
+                                    red: 'text-red-400',
+                                    purple: 'text-purple-400',
+                                    pink: 'text-pink-400'
+                                };
+
+                                return `
+                                    <div class="card-gradient rounded-2xl p-6 glow-effect slide-in group cursor-pointer hover:scale-[1.02] transition-transform" style="animation-delay: ${idx * 0.1}s" data-lesson="${lesson.id}">
+                                        <div class="flex items-start justify-between mb-4">
+                                            <div class="w-14 h-14 bg-gradient-to-br ${colorMap[lesson.color]} rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                                                <i data-lucide="${lesson.icon}" class="w-7 h-7 text-white"></i>
+                                            </div>
+                                            <span class="px-3 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300">
+                                                ${lesson.questions} سؤال
+                                            </span>
+                                        </div>
+                                        
+                                        <h3 class="text-xl font-bold mb-2">${lesson.title}</h3>
+                                        <p class="text-slate-400 text-sm mb-6">${lesson.description}</p>
+                                        
+                                        <button class="lesson-start-btn w-full py-3 bg-gradient-to-r ${colorMap[lesson.color]} hover:opacity-90 rounded-lg font-bold transition-all flex items-center justify-center gap-2" data-lesson-id="${lesson.id}">
+                                            <i data-lucide="play" class="w-4 h-4"></i>
+                                            ابدأ الآن
+                                        </button>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        <!-- Footer -->
+                        <div class="text-center text-slate-500 text-xs py-4 border-t border-slate-700/50">
+                            <p>© جميع الحقوق محفوظة - سعود العتيبي | <span class="text-slate-400 font-medium">+966 53 730 3667</span></p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderQuizPage() {
+            const question = appState.questions[appState.currentQuestionIndex];
+            const progress = ((appState.currentQuestionIndex + 1) / appState.questions.length) * 100;
+            const isTimeLow = appState.timeRemaining < 60;
+            
+            return `
+                <div class="min-h-full gradient-bg">
+                    <div class="max-w-4xl mx-auto px-4 py-6">
+                        <!-- Quiz Header -->
+                        <div class="bg-slate-800/50 rounded-2xl p-4 mb-6">
+                            <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 bg-blue-500/20 rounded-lg flex items-center justify-center">
+                                        <i data-lucide="file-question" class="w-5 h-5 text-blue-400"></i>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-400 text-sm">السؤال</span>
+                                        <div class="font-bold">${appState.currentQuestionIndex + 1} من ${appState.questions.length}</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center gap-3 ${isTimeLow ? 'timer-warning' : ''}">
+                                    <div class="w-10 h-10 ${isTimeLow ? 'bg-red-500/20' : 'bg-green-500/20'} rounded-lg flex items-center justify-center">
+                                        <i data-lucide="clock" class="w-5 h-5 ${isTimeLow ? 'text-red-400' : 'text-green-400'}"></i>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-400 text-sm">الوقت المتبقي</span>
+                                        <div class="font-bold ${isTimeLow ? 'text-red-400' : ''}">${formatTime(appState.timeRemaining)}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Progress Bar -->
+                            <div class="h-2 bg-slate-700 rounded-full overflow-hidden">
+                                <div class="progress-bar h-full transition-all duration-300" style="width: ${progress}%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Question Navigation Dots -->
+                        <div class="flex flex-wrap justify-center gap-2 mb-6">
+                            ${appState.questions.map((_, idx) => `
+                                <button class="nav-dot w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center
+                                    ${idx === appState.currentQuestionIndex ? 'current' : ''}
+                                    ${appState.answers[idx] !== undefined ? 'answered' : 'unanswered'}
+                                    hover:scale-110 transition-transform"
+                                    data-goto="${idx}">
+                                    ${idx + 1}
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <!-- Question Card -->
+                        <div class="card-gradient rounded-2xl p-6 md:p-8 glow-effect slide-in">
+                            <!-- Question Type Badge -->
+                            <div class="flex items-center gap-2 mb-4">
+                                <span class="px-3 py-1 rounded-full text-xs font-medium ${question.type === 'practical' ? 'bg-purple-500/20 text-purple-400' : 'bg-blue-500/20 text-blue-400'}">
+                                    ${question.type === 'practical' ? 'سؤال عملي' : 'اختيار من متعدد'}
+                                </span>
+                            </div>
+
+                            <!-- Question Text -->
+                            <h2 class="text-xl md:text-2xl font-bold mb-6">${question.question}</h2>
+
+                            <!-- Code Block (if practical) -->
+                            ${question.code ? `
+                                <div class="code-block mb-6">
+                                    <div class="code-header flex items-center gap-2">
+                                        <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                                        <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                                        <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                                        <span class="text-slate-400 text-sm mr-auto">C++</span>
+                                    </div>
+                                    <pre class="p-4 overflow-x-auto"><code class="code-font text-sm">${highlightCode(question.code)}</code></pre>
+                                </div>
+                            ` : ''}
+
+                            <!-- Options -->
+                            <div class="space-y-3">
+                                ${question.options.map((option, idx) => `
+                                    <button class="option-btn w-full text-right p-4 rounded-xl border-2 ${appState.answers[appState.currentQuestionIndex] === idx ? 'selected border-blue-500' : 'border-slate-600 hover:border-slate-500'} bg-slate-800/50 transition-all"
+                                        data-option="${idx}">
+                                        <div class="flex items-center gap-4">
+                                            <span class="w-10 h-10 rounded-lg ${appState.answers[appState.currentQuestionIndex] === idx ? 'bg-blue-500' : 'bg-slate-700'} flex items-center justify-center font-bold text-lg">
+                                                ${String.fromCharCode(65 + idx)}
+                                            </span>
+                                            <span class="flex-1 ${question.code && option.includes('(') ? 'code-font text-sm' : ''}">${option}</span>
+                                        </div>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Navigation Buttons -->
+                        <div class="flex flex-wrap justify-between gap-4 mt-6">
+                            <button id="prevQuestion" class="px-6 py-3 bg-slate-700 hover:bg-slate-600 rounded-xl font-medium transition-all flex items-center gap-2 ${appState.currentQuestionIndex === 0 ? 'opacity-50 cursor-not-allowed' : ''}" ${appState.currentQuestionIndex === 0 ? 'disabled' : ''}>
+                                <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                                السابق
+                            </button>
+                            
+                            <button id="endQuiz" class="px-6 py-3 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-xl font-medium transition-all flex items-center gap-2">
+                                <i data-lucide="flag" class="w-5 h-5"></i>
+                                إنهاء الاختبار
+                            </button>
+                            
+                            <button id="nextQuestion" class="px-6 py-3 bg-blue-500 hover:bg-blue-600 rounded-xl font-medium transition-all flex items-center gap-2">
+                                ${appState.currentQuestionIndex === appState.questions.length - 1 ? 'إنهاء' : 'التالي'}
+                                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderResultsPage() {
+            let score = 0;
+            appState.questions.forEach((q, idx) => {
+                if (appState.answers[idx] === q.correct) score++;
+            });
+            
+            const percentage = Math.round((score / appState.questions.length) * 100);
+            const grade = getGrade(score, appState.questions.length);
+            
+            // Save to localStorage
+            const result = {
+                date: new Date().toISOString(),
+                score,
+                total: appState.questions.length,
+                percentage
+            };
+            const history = JSON.parse(localStorage.getItem('quizHistory') || '[]');
+            history.push(result);
+            localStorage.setItem('quizHistory', JSON.stringify(history.slice(-10)));
+            
+            return `
+                <div class="min-h-full gradient-bg">
+                    <div class="max-w-2xl mx-auto px-4 py-12">
+                        <!-- Confetti Animation for high scores -->
+                        ${percentage >= 75 ? `
+                            <div class="fixed inset-0 pointer-events-none overflow-hidden">
+                                ${Array(20).fill(0).map((_, i) => `
+                                    <div class="absolute w-3 h-3 rounded-full animate-float" 
+                                         style="left: ${Math.random() * 100}%; top: ${Math.random() * 100}%; 
+                                                background: ${['#3b82f6', '#8b5cf6', '#ec4899', '#10b981', '#f59e0b'][i % 5]};
+                                                animation-delay: ${Math.random() * 2}s;
+                                                animation-duration: ${3 + Math.random() * 2}s;">
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                        
+                        <div class="card-gradient rounded-2xl p-8 text-center glow-effect slide-in">
+                            <!-- Grade Emoji -->
+                            <div class="text-7xl mb-6">${grade.emoji}</div>
+                            
+                            <!-- Score Display -->
+                            <div class="mb-6">
+                                <div class="text-6xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent mb-2">
+                                    ${score} / ${appState.questions.length}
+                                </div>
+                                <div class="text-slate-400">الدرجة النهائية</div>
+                            </div>
+                            
+                            <!-- Percentage Circle -->
+                            <div class="relative w-40 h-40 mx-auto mb-6">
+                                <svg class="w-full h-full transform -rotate-90">
+                                    <circle cx="80" cy="80" r="70" stroke="#334155" stroke-width="12" fill="none"/>
+                                    <circle cx="80" cy="80" r="70" stroke="url(#gradient)" stroke-width="12" fill="none"
+                                            stroke-linecap="round"
+                                            stroke-dasharray="${2 * Math.PI * 70}"
+                                            stroke-dashoffset="${2 * Math.PI * 70 * (1 - percentage / 100)}"/>
+                                    <defs>
+                                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#3b82f6"/>
+                                            <stop offset="100%" stop-color="#8b5cf6"/>
+                                        </linearGradient>
+                                    </defs>
+                                </svg>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <span class="text-3xl font-bold">${percentage}%</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Grade Text -->
+                            <div class="text-2xl font-bold ${grade.color} mb-8">${grade.text}</div>
+                            
+                            <!-- Stats -->
+                            <div class="grid grid-cols-3 gap-4 mb-8">
+                                <div class="bg-green-500/20 rounded-xl p-4">
+                                    <div class="text-2xl font-bold text-green-400">${score}</div>
+                                    <div class="text-xs text-slate-400">إجابات صحيحة</div>
+                                </div>
+                                <div class="bg-red-500/20 rounded-xl p-4">
+                                    <div class="text-2xl font-bold text-red-400">${appState.questions.length - score}</div>
+                                    <div class="text-xs text-slate-400">إجابات خاطئة</div>
+                                </div>
+                                <div class="bg-slate-700/50 rounded-xl p-4">
+                                    <div class="text-2xl font-bold">${Object.keys(appState.answers).filter(k => appState.answers[k] === undefined).length}</div>
+                                    <div class="text-xs text-slate-400">لم تُجب</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Action Buttons -->
+                            <div class="space-y-3">
+                                <button id="reviewAnswers" class="w-full py-4 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 rounded-xl font-bold transition-all flex items-center justify-center gap-3">
+                                    <i data-lucide="eye" class="w-5 h-5"></i>
+                                    مراجعة الإجابات
+                                </button>
+                                <button id="retakeQuiz" class="w-full py-4 bg-slate-700 hover:bg-slate-600 rounded-xl font-bold transition-all flex items-center justify-center gap-3">
+                                    <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                                    إعادة الاختبار
+                                </button>
+                                <button id="goHome" class="w-full py-4 bg-slate-800 hover:bg-slate-700 rounded-xl font-medium transition-all flex items-center justify-center gap-3">
+                                    <i data-lucide="home" class="w-5 h-5"></i>
+                                    الصفحة الرئيسية
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderReviewPage() {
+            return `
+                <div class="min-h-full gradient-bg">
+                    <div class="max-w-4xl mx-auto px-4 py-6">
+                        <!-- Header -->
+                        <div class="flex items-center justify-between mb-6">
+                            <h1 class="text-2xl font-bold flex items-center gap-3">
+                                <i data-lucide="book-open" class="w-6 h-6 text-blue-400"></i>
+                                مراجعة الإجابات
+                            </h1>
+                            <button id="backToResults" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg flex items-center gap-2 transition-all">
+                                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                العودة للنتائج
+                            </button>
+                        </div>
+                        
+                        <!-- Questions Review -->
+                        <div class="space-y-6">
+                            ${appState.questions.map((q, idx) => {
+                                const userAnswer = appState.answers[idx];
+                                const isCorrect = userAnswer === q.correct;
+                                const notAnswered = userAnswer === undefined;
+                                
+                                return `
+                                    <div class="card-gradient rounded-2xl p-6 slide-in" style="animation-delay: ${idx * 0.05}s">
+                                        <!-- Question Header -->
+                                        <div class="flex items-start gap-4 mb-4">
+                                            <div class="w-10 h-10 rounded-lg ${isCorrect ? 'bg-green-500/20' : notAnswered ? 'bg-slate-500/20' : 'bg-red-500/20'} flex items-center justify-center flex-shrink-0">
+                                                ${isCorrect ? 
+                                                    '<i data-lucide="check" class="w-5 h-5 text-green-400"></i>' : 
+                                                    notAnswered ?
+                                                    '<i data-lucide="minus" class="w-5 h-5 text-slate-400"></i>' :
+                                                    '<i data-lucide="x" class="w-5 h-5 text-red-400"></i>'
+                                                }
+                                            </div>
+                                            <div class="flex-1">
+                                                <div class="flex items-center gap-2 mb-2">
+                                                    <span class="text-sm text-slate-400">السؤال ${idx + 1}</span>
+                                                    <span class="px-2 py-0.5 rounded text-xs ${q.type === 'practical' ? 'bg-purple-500/20 text-purple-400' : 'bg-blue-500/20 text-blue-400'}">
+                                                        ${q.type === 'practical' ? 'عملي' : 'نظري'}
+                                                    </span>
+                                                </div>
+                                                <h3 class="text-lg font-medium">${q.question}</h3>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Code Block -->
+                                        ${q.code ? `
+                                            <div class="code-block mb-4">
+                                                <div class="code-header flex items-center gap-2">
+                                                    <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                                                    <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                                                    <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                                                </div>
+                                                <pre class="p-4 overflow-x-auto"><code class="code-font text-sm">${highlightCode(q.code)}</code></pre>
+                                            </div>
+                                        ` : ''}
+                                        
+                                        <!-- Options -->
+                                        <div class="grid gap-2 mb-4">
+                                            ${q.options.map((opt, optIdx) => {
+                                                const isUserAnswer = userAnswer === optIdx;
+                                                const isCorrectAnswer = q.correct === optIdx;
+                                                
+                                                let classes = 'p-3 rounded-lg border-2 flex items-center gap-3';
+                                                if (isCorrectAnswer) {
+                                                    classes += ' border-green-500 bg-green-500/10';
+                                                } else if (isUserAnswer && !isCorrect) {
+                                                    classes += ' border-red-500 bg-red-500/10';
+                                                } else {
+                                                    classes += ' border-slate-700 bg-slate-800/30';
+                                                }
+                                                
+                                                return `
+                                                    <div class="${classes}">
+                                                        <span class="w-8 h-8 rounded flex items-center justify-center font-bold text-sm
+                                                            ${isCorrectAnswer ? 'bg-green-500 text-white' : isUserAnswer ? 'bg-red-500 text-white' : 'bg-slate-700'}">
+                                                            ${String.fromCharCode(65 + optIdx)}
+                                                        </span>
+                                                        <span class="flex-1 ${q.code && opt.includes('(') ? 'code-font text-sm' : ''}">${opt}</span>
+                                                        ${isCorrectAnswer ? '<i data-lucide="check-circle" class="w-5 h-5 text-green-400"></i>' : ''}
+                                                        ${isUserAnswer && !isCorrect ? '<i data-lucide="x-circle" class="w-5 h-5 text-red-400"></i>' : ''}
+                                                    </div>
+                                                `;
+                                            }).join('')}
+                                        </div>
+                                        
+                                        <!-- Explanation -->
+                                        <div class="bg-blue-500/10 border border-blue-500/30 rounded-xl p-4">
+                                            <div class="flex items-center gap-2 mb-2 text-blue-400">
+                                                <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                                                <span class="font-medium">الشرح</span>
+                                            </div>
+                                            <p class="text-slate-300 text-sm">${q.explanation}</p>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                        
+                        <!-- Bottom Navigation -->
+                        <div class="mt-8 flex justify-center gap-4">
+                            <button id="backToResultsBottom" class="px-6 py-3 bg-slate-700 hover:bg-slate-600 rounded-xl font-medium transition-all flex items-center gap-2">
+                                <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                                عرض النتائج
+                            </button>
+                            <button id="retakeQuizFromReview" class="px-6 py-3 bg-blue-500 hover:bg-blue-600 rounded-xl font-medium transition-all flex items-center gap-2">
+                                <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                                إعادة الاختبار
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        function attachEventListeners() {
+            // Home Page
+            document.querySelectorAll('.question-count-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    appState.selectedQuestionCount = parseInt(btn.dataset.count);
+                    renderApp();
+                });
+            });
+            
+            const viewLessonsBtn = document.getElementById('viewLessons');
+            if (viewLessonsBtn) {
+                viewLessonsBtn.addEventListener('click', () => {
+                    appState.currentPage = 'lessons';
+                    renderApp();
+                });
+            }
+            
+            const backHomeBtn = document.getElementById('backHome');
+            if (backHomeBtn) {
+                backHomeBtn.addEventListener('click', () => {
+                    appState.currentPage = 'home';
+                    renderApp();
+                });
+            }
+            
+            document.querySelectorAll('.lesson-start-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    appState.selectedLesson = btn.dataset.lessonId;
+                    appState.currentPage = 'quiz';
+                    startQuiz();
+                });
+            });
+            
+            // Quiz Page
+            document.querySelectorAll('[data-option]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    appState.answers[appState.currentQuestionIndex] = parseInt(btn.dataset.option);
+                    renderApp();
+                });
+            });
+            
+            document.querySelectorAll('[data-goto]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    appState.currentQuestionIndex = parseInt(btn.dataset.goto);
+                    renderApp();
+                });
+            });
+            
+            const prevBtn = document.getElementById('prevQuestion');
+            if (prevBtn) {
+                prevBtn.addEventListener('click', () => {
+                    if (appState.currentQuestionIndex > 0) {
+                        appState.currentQuestionIndex--;
+                        renderApp();
+                    }
+                });
+            }
+            
+            const nextBtn = document.getElementById('nextQuestion');
+            if (nextBtn) {
+                nextBtn.addEventListener('click', () => {
+                    if (appState.currentQuestionIndex < appState.questions.length - 1) {
+                        appState.currentQuestionIndex++;
+                        renderApp();
+                    } else {
+                        endQuiz();
+                    }
+                });
+            }
+            
+            const endBtn = document.getElementById('endQuiz');
+            if (endBtn) {
+                endBtn.addEventListener('click', () => {
+                    if (Object.keys(appState.answers).length < appState.questions.length) {
+                        // Show inline confirmation instead of confirm()
+                        endBtn.innerHTML = `
+                            <span class="text-yellow-400">لديك أسئلة لم تُجب عليها. هل أنت متأكد؟</span>
+                        `;
+                        endBtn.classList.add('bg-yellow-500/30');
+                        
+                        const confirmBtn = document.createElement('button');
+                        confirmBtn.className = 'mr-2 px-4 py-2 bg-red-500 rounded-lg font-medium';
+                        confirmBtn.innerHTML = 'نعم، إنهاء';
+                        confirmBtn.onclick = endQuiz;
+                        
+                        const cancelBtn = document.createElement('button');
+                        cancelBtn.className = 'px-4 py-2 bg-slate-600 rounded-lg font-medium';
+                        cancelBtn.innerHTML = 'لا، استمر';
+                        cancelBtn.onclick = renderApp;
+                        
+                        endBtn.parentNode.insertBefore(confirmBtn, endBtn.nextSibling);
+                        endBtn.parentNode.insertBefore(cancelBtn, confirmBtn.nextSibling);
+                        endBtn.style.display = 'none';
+                    } else {
+                        endQuiz();
+                    }
+                });
+            }
+            
+            // Results Page
+            const reviewBtn = document.getElementById('reviewAnswers');
+            if (reviewBtn) {
+                reviewBtn.addEventListener('click', () => {
+                    appState.currentPage = 'review';
+                    renderApp();
+                });
+            }
+            
+            const retakeBtn = document.getElementById('retakeQuiz');
+            if (retakeBtn) {
+                retakeBtn.addEventListener('click', startQuiz);
+            }
+            
+            const homeBtn = document.getElementById('goHome');
+            if (homeBtn) {
+                homeBtn.addEventListener('click', () => {
+                    appState.currentPage = 'home';
+                    renderApp();
+                });
+            }
+            
+            // Review Page
+            const backBtn = document.getElementById('backToResults');
+            const backBtnBottom = document.getElementById('backToResultsBottom');
+            [backBtn, backBtnBottom].forEach(btn => {
+                if (btn) {
+                    btn.addEventListener('click', () => {
+                        appState.currentPage = 'results';
+                        renderApp();
+                    });
+                }
+            });
+            
+            const retakeFromReview = document.getElementById('retakeQuizFromReview');
+            if (retakeFromReview) {
+                retakeFromReview.addEventListener('click', startQuiz);
+            }
+        }
+
+        function startQuiz() {
+            appState.questions = selectQuestions();
+            appState.currentQuestionIndex = 0;
+            appState.answers = {};
+            appState.timeRemaining = appState.selectedQuestionCount * 60; // 1 minute per question
+            appState.quizStarted = true;
+            appState.quizFinished = false;
+            appState.currentPage = 'quiz';
+            
+            // Start timer
+            if (appState.timerInterval) {
+                clearInterval(appState.timerInterval);
+            }
+            appState.timerInterval = setInterval(() => {
+                appState.timeRemaining--;
+                if (appState.timeRemaining <= 0) {
+                    endQuiz();
+                } else {
+                    // Update timer display without full re-render
+                    const timerDisplay = document.querySelector('[data-lucide="clock"]')?.parentElement?.nextElementSibling?.querySelector('div:last-child');
+                    if (timerDisplay) {
+                        timerDisplay.textContent = formatTime(appState.timeRemaining);
+                        if (appState.timeRemaining < 60) {
+                            timerDisplay.classList.add('text-red-400');
+                        }
+                    }
+                }
+            }, 1000);
+            
+            renderApp();
+        }
+
+        function endQuiz() {
+            if (appState.timerInterval) {
+                clearInterval(appState.timerInterval);
+            }
+            appState.quizFinished = true;
+            appState.currentPage = 'results';
+            renderApp();
+        }
+
+        // Initialize Element SDK
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange: async (newConfig) => {
+                    config = { ...config, ...newConfig };
+                    
+                    // Update title if on home page
+                    const titleEl = document.querySelector('h1');
+                    if (titleEl && config.main_title) {
+                        titleEl.textContent = config.main_title;
+                    }
+                    
+                    const subtitleEl = document.querySelector('h1 + p');
+                    if (subtitleEl && config.subtitle) {
+                        subtitleEl.textContent = config.subtitle;
+                    }
+                },
+                mapToCapabilities: (cfg) => ({
+                    recolorables: [
+                        {
+                            get: () => cfg.primary_color || defaultConfig.primary_color,
+                            set: (value) => {
+                                cfg.primary_color = value;
+                                window.elementSdk.setConfig({ primary_color: value });
+                            }
+                        },
+                        {
+                            get: () => cfg.secondary_color || defaultConfig.secondary_color,
+                            set: (value) => {
+                                cfg.secondary_color = value;
+                                window.elementSdk.setConfig({ secondary_color: value });
+                            }
+                        },
+                        {
+                            get: () => cfg.text_color || defaultConfig.text_color,
+                            set: (value) => {
+                                cfg.text_color = value;
+                                window.elementSdk.setConfig({ text_color: value });
+                            }
+                        },
+                        {
+                            get: () => cfg.accent_color || defaultConfig.accent_color,
+                            set: (value) => {
+                                cfg.accent_color = value;
+                                window.elementSdk.setConfig({ accent_color: value });
+                            }
+                        },
+                        {
+                            get: () => cfg.surface_color || defaultConfig.surface_color,
+                            set: (value) => {
+                                cfg.surface_color = value;
+                                window.elementSdk.setConfig({ surface_color: value });
+                            }
+                        }
+                    ],
+                    borderables: [],
+                    fontEditable: undefined,
+                    fontSizeable: undefined
+                }),
+                mapToEditPanelValues: (cfg) => new Map([
+                    ['main_title', cfg.main_title || defaultConfig.main_title],
+                    ['subtitle', cfg.subtitle || defaultConfig.subtitle]
+                ])
+            });
+        }
+
+        // Initial Render
+        renderApp();
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d7e7b02b1e77e8b',t:'MTc3Mjc2OTkxMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
